@@ -1,0 +1,4 @@
+- insert:
+    - id: opencode-free-bridge
+      name: 'dsh-opencode-free-bridge'
+      config: {}

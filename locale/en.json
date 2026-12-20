@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode Free Bridge",
+    "description": "Bridge DSH to a locally running OpenCode desktop client for its keyless free models, with SSE streaming, image input for vision-capable models, and prompt-based DSH tool calling."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode 免费通道桥接",
+    "description": "把 DSH 桥接到本机 OpenCode 桌面客户端，使用其免登录免费模型；支持流式输出、识图（支持图片的模型）和基于 JSON 提示协议的 DSH 工具调用。"
+  }
+}

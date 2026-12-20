@@ -1,0 +1,46 @@
+{
+  "name": "dsh-opencode-free-bridge",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Bridge DeepSeek Harness (DSH) to a locally running OpenCode desktop client: keyless free models with SSE streaming, image input, and prompt-based DSH tool calling.",
+  "license": "MIT",
+  "author": "opencode-free-bridge contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dljdljdlj/dsh-opencode-free-bridge.git"
+  },
+  "homepage": "https://github.com/dljdljdlj/dsh-opencode-free-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/dljdljdlj/dsh-opencode-free-bridge/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "opencode",
+    "free-models",
+    "llm-adapter"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0 || >=0.3.0-0 <0.4.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ]
+}
