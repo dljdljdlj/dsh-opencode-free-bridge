@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-free-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Bridge DeepSeek Harness (DSH) to a locally running OpenCode desktop client: keyless free models with SSE streaming, image input, and prompt-based DSH tool calling.",
   "license": "MIT",

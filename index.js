@@ -172,6 +172,16 @@ function delay(ms, signal) {
   })
 }
 
+/** 解析一个 SSE 事件块里的 data 行并尝试 JSON.parse；不是有效 JSON 时返回 undefined（忽略心跳等）。 */
+function parseSseBlock(block) {
+  let data = ''
+  for (const line of block.split('\n')) {
+    if (line.startsWith('data:')) data += line.slice(5).trim()
+  }
+  if (data === '') return undefined
+  try { return JSON.parse(data) } catch { return undefined }
+}
+
 /** 把 OpenCode 的 /api/event SSE 响应解析成事件对象。 */
 async function* sseEvents(response) {
   const reader = response.body.getReader()
@@ -181,19 +191,22 @@ async function* sseEvents(response) {
     while (true) {
       const { value, done } = await reader.read()
       if (done) break
-      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
+      buffer += decoder.decode(value, { stream: true })
+      // 先对整个累积缓冲做换行规范化再切分：\r 和 \n 可能被拆在两个 chunk 边界上。
+      buffer = buffer.replace(/\r\n/g, '\n')
       let idx
       while ((idx = buffer.indexOf('\n\n')) >= 0) {
         const block = buffer.slice(0, idx)
         buffer = buffer.slice(idx + 2)
-        let data = ''
-        for (const line of block.split('\n')) {
-          if (line.startsWith('data:')) data += line.slice(5).trim()
-        }
-        if (data !== '') {
-          try { yield JSON.parse(data) } catch { /* 忽略非 JSON 心跳 */ }
-        }
+        const event = parseSseBlock(block)
+        if (event !== undefined) yield event
       }
+    }
+    // 流结束时最后一块可能没有以空行收尾，也尝试解析一次。
+    buffer = (buffer + decoder.decode()).replace(/\r\n/g, '\n')
+    for (const block of buffer.split('\n\n')) {
+      const event = parseSseBlock(block)
+      if (event !== undefined) yield event
     }
   } finally {
     try { await reader.cancel() } catch { /* 连接已关闭 */ }
@@ -240,6 +253,8 @@ function blockToText(block, imageStatus) {
       if (status === 'disabled') return `[图片：${imageName}（插件已禁用图片发送，未发送）]`
       if (status === 'too-large') return `[图片：${imageName}（超过大小限制，未发送）]`
       if (status === 'skipped') return `[图片：${imageName}（超过单次图片数量上限，未发送）]`
+      if (status === 'unreadable') return `[图片：${imageName}（读取附件失败，未发送）]`
+      if (status === 'unsupported-type') return `[图片：${imageName}（图片格式不支持，未发送）]`
       return `[图片：${imageName}（未能发送给模型）]`
     }
     case 'file':
@@ -336,9 +351,17 @@ function buildTranscript(options, config = {}) {
     : '你正在通过 DeepSeek Harness 的本地桥接通道回答。你无法调用工具，只能输出纯文本。请以助手身份直接回复最后一条用户消息，不要复述这段说明或对话记录。\n\n'
   let body = preamble + sections.join('\n\n')
   if (body.length > maxChars) {
-    const head = body.slice(0, 3000)
-    const tail = body.slice(-(maxChars - 3200))
-    body = head + '\n\n…（中间内容因长度省略）…\n\n' + tail
+    const marker = '\n\n…（中间内容因长度省略）…\n\n'
+    const budget = maxChars - marker.length
+    if (budget <= 0) {
+      body = body.slice(0, maxChars)
+    } else {
+      // 头尾预算按 maxChars 自适应：默认（60000）时头部 3000 字符、其余留给尾部
+      // （工具协议在尾部）；maxChars 很小时按 1:3 分配，保证总长不超过 maxChars。
+      const headLen = Math.min(3000, Math.max(0, Math.floor(budget / 4)))
+      const tailLen = budget - headLen
+      body = body.slice(0, headLen) + marker + body.slice(-tailLen)
+    }
   }
   return body
 }

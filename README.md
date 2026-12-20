@@ -24,7 +24,7 @@
 ```sh
 dsh plugin --profile web add dsh-opencode-free-bridge
 # 刚发布 24 小时内 pnpm 可能解析到旧版或不装，请写明版本号：
-dsh plugin --profile web add dsh-opencode-free-bridge@0.1.0
+dsh plugin --profile web add dsh-opencode-free-bridge@0.1.1
 ```
 
 **DSH 桌面端**：请在桌面端的插件管理界面里安装（桌面 profile 由应用管理，不要用命令行直接改 desktop profile）。
@@ -43,6 +43,9 @@ DSH 会话
   ├─ POST /api/session                  创建临时会话（按工具名拒绝 OpenCode 内置工具）
   ├─ GET  /api/event                    SSE：reasoning / text / step / execution 事件
   ├─ POST /api/session/{id}/prompt      发送拼好的文本 + 图片 data URL 附件
+  ├─ POST /api/experimental/session/{id}/wait  SSE 不可用时等待会话结束
+  ├─ GET  /api/session/{id}             轮询会话状态（wait 也不可用时）
+  ├─ POST /api/session/{id}/interrupt   请求被取消时尽力中断生成
   └─ GET  /api/session/{id}/message     读取最终消息、usage 与错误
   └─ DELETE /api/session/{id}           用完即删
 ```
@@ -126,7 +129,7 @@ node --check index.js
 
 ```sh
 npm pack
-dsh plugin --profile test add ./dsh-opencode-free-bridge-0.1.0.tgz
+dsh plugin --profile test add ./dsh-opencode-free-bridge-0.1.1.tgz
 dsh --profile test --dump-config
 dsh --profile test
 ```
